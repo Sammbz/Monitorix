@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph EP["Windows Endpoint (PC Agent)"]
+    FW["File Watcher"]
+    PW["Process Watcher"]
+    UW["USB Watcher"]
+    Q["Shared Queue"]
+    W["Event Worker Thread"]
+    FW -->|"normalized events"| Q
+    PW -->|"normalized events"| Q
+    UW -->|"normalized events"| Q
+    Q -->|"dequeue + send"| W
+  end
+
+  subgraph BE["Supabase Backend"]
+    DB[("PostgreSQL<br/>devices, events")]
+    RT{{"Realtime Channel<br/>postgres_changes"}}
+  end
+
+  subgraph MB["Mobile App (Expo React Native)"]
+    HS["Hooks Layer<br/>useMonitoringEvents<br/>useMonitoringDevices"]
+    UI["Dashboard + Activity Feed"]
+  end
+
+  W -->|"insert_event(...)"| DB
+  DB -->|"logical replication"| RT
+  RT -->|"WebSocket payloads"| HS
+  HS -->|"state updates"| UI
+  UI -. "manual refresh / periodic pull" .-> DB
+

@@ -1,0 +1,3 @@
+Traceback (most recent call last):
+  File "C:\Users\samue\monitorix\pc-agent-simple\main.py", line 741, in <module>
+    raise SystemExit(main())
